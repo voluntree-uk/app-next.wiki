@@ -1,5 +1,3 @@
-# Database Schema
-
 At the moment we are using an sql database to store the data. Namely the implementation is [supabase](https://supabase.com/) but in the future we could be using a different sql service.
 
 ## Table Definitions
