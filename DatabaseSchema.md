@@ -52,3 +52,68 @@ create table bookings (
   created_at timestamp default now()
 );
 ```
+
+## Postgres Remote Procedure Calls
+
+Since supabase doesn't support transactions we have to make use of postgres functions to encapsulate transactional logic.
+
+### Booking a Slot
+
+The `book_slot` function will book a slot given the workshopID, slotID and userID. 
+
+It returns a tuple `(success: boolean, message: text)`.
+
+The function will fail when:
+* The slot in question doesn't exist
+* The slot in question is fully booked
+* The user in question already has a booking for the given workshop
+
+
+```sql
+create or replace function book_slot(p_workshop_id int8, p_slot_id int8, p_user_id uuid) returns record as $$
+  declare
+    slot slots;
+    slot_bookings int;
+    existing_booking_id int8;
+    spots_left int;
+    response record;
+  begin
+    -- Get the slot in question
+    select * into slot from slots where id = p_slot_id and workshop_id = p_workshop_id;
+    -- If this slot doesn't exist then fail
+    if slot.id is NULL then
+      select false, 'This slot doesnt exist' into response;
+      return response;
+    end if;
+    -- if this slot is at capacity then fail
+    if slot.at_capacity is true then
+      select false, 'This slot is fully booked already' into response;
+      return response;
+    end if;
+    -- Get the number of bookings for this slot
+    select count(*) into slot_bookings from bookings where slot_id = p_slot_id and workshop_id = p_workshop_id;
+    -- Check whether the user already has this workshop booked
+    select id into existing_booking_id from bookings where workshop_id = p_workshop_id and user_id = p_user_id;
+    -- If user has this workshop booked then fail
+    if existing_booking_id > 0 then
+      select false, 'This user has already booked this workshop' into response;
+      return response;
+    end if;
+    -- Find out how many spots are left in this slot
+    spots_left := slot.capacity - slot_bookings;
+    -- If there are available slots then proceed
+    if spots_left > 0 then
+      -- Create a slot booking for this user
+      insert into bookings (workshop_id, slot_id, user_id) values (p_workshop_id, p_slot_id, p_user_id);
+      -- Check whether this was the last slot and if so mark the slot as at capacity
+      if spots_left = 1 then
+        update slots set at_capacity = true where id = p_slot_id;
+      end if;
+      select true, 'Successfully booked the slot for the user' into response;
+      return response;
+    end if;
+    select false, 'This slot is fully booked already' into response;
+    return response;
+  end;
+$$ language plpgsql;
+```
