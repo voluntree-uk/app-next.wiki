@@ -70,25 +70,23 @@ The function will fail when:
 
 
 ```sql
-create or replace function book_slot(p_workshop_id int8, p_slot_id int8, p_user_id uuid) returns record as $$
+drop function book_slot;
+create or replace function book_slot(p_workshop_id int8, p_slot_id int8, p_user_id uuid) returns json as $$
   declare
     slot slots;
     slot_bookings int;
     existing_booking_id int8;
     spots_left int;
-    response record;
   begin
     -- Get the slot in question
     select * into slot from slots where id = p_slot_id and workshop_id = p_workshop_id;
     -- If this slot doesn't exist then fail
     if slot.id is NULL then
-      select false, 'This slot doesnt exist' into response;
-      return response;
+      return '[{"success": false,"message":"This slot doesnt exist"}]'::json;
     end if;
     -- if this slot is at capacity then fail
     if slot.at_capacity is true then
-      select false, 'This slot is fully booked already' into response;
-      return response;
+      return '[{"success": false,"message":"This slot is fully booked already"}]'::json;
     end if;
     -- Get the number of bookings for this slot
     select count(*) into slot_bookings from bookings where slot_id = p_slot_id and workshop_id = p_workshop_id;
@@ -96,8 +94,7 @@ create or replace function book_slot(p_workshop_id int8, p_slot_id int8, p_user_
     select id into existing_booking_id from bookings where workshop_id = p_workshop_id and user_id = p_user_id;
     -- If user has this workshop booked then fail
     if existing_booking_id > 0 then
-      select false, 'This user has already booked this workshop' into response;
-      return response;
+      return '[{"success": false,"message":"This user has already booked this workshop"}]'::json;
     end if;
     -- Find out how many spots are left in this slot
     spots_left := slot.capacity - slot_bookings;
@@ -109,11 +106,9 @@ create or replace function book_slot(p_workshop_id int8, p_slot_id int8, p_user_
       if spots_left = 1 then
         update slots set at_capacity = true where id = p_slot_id;
       end if;
-      select true, 'Successfully booked the slot for the user' into response;
-      return response;
+      return '[{"success": true,"message":"Successfully booked the slot for the user"}]'::json;
     end if;
-    select false, 'This slot is fully booked already' into response;
-    return response;
+      return '[{"success": false,"message":"This slot is fully booked already"}]'::json;
   end;
 $$ language plpgsql;
 ```
