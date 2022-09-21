@@ -70,7 +70,6 @@ The function will fail when:
 
 
 ```sql
-drop function book_slot;
 create or replace function book_slot(p_workshop_id int8, p_slot_id int8, p_user_id uuid) returns json as $$
   declare
     slot slots;
@@ -109,6 +108,36 @@ create or replace function book_slot(p_workshop_id int8, p_slot_id int8, p_user_
       return '[{"success": true,"message":"Successfully booked the slot for the user"}]'::json;
     end if;
       return '[{"success": false,"message":"This slot is fully booked already"}]'::json;
+  end;
+$$ language plpgsql;
+```
+
+### Cancel Booking
+
+The `cancel_booking` function will delete the given booking from the database and mark it's slot as not at full capacity.
+
+It returns a boolean marking the success of the method.
+
+```sql
+create or replace function cancel_booking(p_booking_id int8) returns boolean as $$
+  declare
+    booking bookings;
+    slot slots;
+  begin
+    -- Get the booking in question
+    select * into booking from bookings where id = p_booking_id;
+    -- If this booking doesn't exist then fail
+    if booking.id is NULL then
+      return false;
+    end if;
+    -- Get the slot of this booking
+    select * into slot from slots where id = booking.slot_id;
+    -- Remove the booking
+    delete from bookings where id = booking.id;
+    -- Mark the slot as NOT at capacity
+    update slots set at_capacity = false where id = slot.id;
+    -- Return success
+    return true;
   end;
 $$ language plpgsql;
 ```
