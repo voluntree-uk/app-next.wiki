@@ -4,7 +4,7 @@ At the moment we are using an sql database to store the data. Namely the impleme
 
 Currently we have four tables as seen in the entity relationship diagram below:
 
-![Supbase Schema (2)](https://user-images.githubusercontent.com/16266257/190194994-9b4b72e4-35dc-43af-9860-727a066e5a15.png)
+![Supbase Schema](https://user-images.githubusercontent.com/16266257/192819328-8a23a9ee-4bb1-47a4-9c10-7d82b6d23f78.png)
 
 And here are the table definitions:
 
