@@ -143,7 +143,7 @@ create or replace function cancel_booking(p_booking_id int8) returns boolean as 
 $$ language plpgsql;
 ```
 
-### Increment Hosted Workshop Counter
+### Increment Hosted Workshops Counter
 
 The `increment_hosted_workshops` function will increment the `hosted_workshops` value for the profile with the given uuid.
 
@@ -158,7 +158,7 @@ $$
 language sql volatile;
 ```
 
-### Decrement Hosted Workshop Counter
+### Decrement Hosted Workshops Counter
 
 The `decrement_hosted_workshops` function will decrement the `hosted_workshops` value for the profile with the given uuid.
 
