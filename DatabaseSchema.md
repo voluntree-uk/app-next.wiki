@@ -4,7 +4,7 @@ At the moment we are using an sql database to store the data. Namely the impleme
 
 Currently we have four tables as seen in the entity relationship diagram below:
 
-![Supbase Schema](https://user-images.githubusercontent.com/16266257/192819328-8a23a9ee-4bb1-47a4-9c10-7d82b6d23f78.png)
+![Supbase Schema](https://user-images.githubusercontent.com/16266257/193409742-69c5799f-bc55-4678-b610-e6d065b972a4.png)
 
 And here are the table definitions:
 
@@ -31,7 +31,8 @@ create table workshops (
   street text,
   postcode text,
   virtual boolean,
-  user_id uuid references profiles (user_id)
+  user_id uuid references profiles (user_id),
+  city text
 );
 
 create table slots (
