@@ -69,7 +69,7 @@ ALTER TABLE "public"."workshops" ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Enable read access for all users" ON "public"."workshops"
 AS PERMISSIVE FOR SELECT
 TO public
-USING (true)
+USING (true);
 
 -- Allow inserts to authorised users
 CREATE POLICY "Enable insert for authenticated users only" ON "public"."workshops"
@@ -82,13 +82,13 @@ CREATE POLICY "Enable update only to user owned workshops" ON "public"."workshop
 AS PERMISSIVE FOR UPDATE
 TO public
 USING (auth.uid() = user_id)
-WITH CHECK (auth.uid() = user_id)
+WITH CHECK (auth.uid() = user_id);
 
 -- Allow deletes only to user owned workshops
 CREATE POLICY "Enable delete for users on their workshops" ON "public"."workshops"
 AS PERMISSIVE FOR DELETE
 TO public
-USING (auth.uid() = user_id)
+USING (auth.uid() = user_id);
 ```
 
 ## Postgres Remote Procedure Calls
