@@ -55,6 +55,42 @@ create table bookings (
 );
 ```
 
+## Row Level Security
+
+Supabase uses a notion of row level security policies to restric access to each table's operations. Below are policies applied to each table.
+
+### Workshops
+
+```sql
+-- Enable Row Level Security
+ALTER TABLE "public"."workshops" ENABLE ROW LEVEL SECURITY;
+
+-- Allow reading to everyone
+CREATE POLICY "Enable read access for all users" ON "public"."workshops"
+AS PERMISSIVE FOR SELECT
+TO public
+USING (true)
+
+-- Allow inserts to authorised users
+CREATE POLICY "Enable insert for authenticated users only" ON "public"."workshops"
+AS PERMISSIVE FOR INSERT
+TO authenticated
+WITH CHECK (true);
+
+-- Allow updates only to user owned workshops
+CREATE POLICY "Enable update only to user owned workshops" ON "public"."workshops"
+AS PERMISSIVE FOR UPDATE
+TO public
+USING (auth.uid() = user_id)
+WITH CHECK (auth.uid() = user_id)
+
+-- Allow deletes only to user owned workshops
+CREATE POLICY "Enable delete for users on their workshops" ON "public"."workshops"
+AS PERMISSIVE FOR DELETE
+TO public
+USING (auth.uid() = user_id)
+```
+
 ## Postgres Remote Procedure Calls
 
 Since supabase doesn't support transactions we have to make use of postgres functions to encapsulate transactional logic.
