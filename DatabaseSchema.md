@@ -91,6 +91,101 @@ TO public
 USING (auth.uid() = user_id);
 ```
 
+### Profiles
+
+```sql
+-- Enable Row Level Security
+ALTER TABLE "public"."profiles" ENABLE ROW LEVEL SECURITY;
+
+-- Allow reading to everyone
+CREATE POLICY "Enable read access for all users" ON "public"."profiles"
+AS PERMISSIVE FOR SELECT
+TO public
+USING (true);
+
+-- Allow inserts to authorised users
+CREATE POLICY "Enable insert for authenticated users only" ON "public"."profiles"
+AS PERMISSIVE FOR INSERT
+TO authenticated
+WITH CHECK (true);
+
+-- Allow updates only to user's own profile
+CREATE POLICY "Enable update only to user's own profile" ON "public"."profiles"
+AS PERMISSIVE FOR UPDATE
+TO public
+USING (auth.uid() = user_id)
+WITH CHECK (auth.uid() = user_id);
+
+-- Allow deletes only to user's own profile
+CREATE POLICY "Enable delete to user's own profile" ON "public"."profiles"
+AS PERMISSIVE FOR DELETE
+TO public
+USING (auth.uid() = user_id);
+```
+
+### Bookings
+
+```sql
+-- Enable Row Level Security
+ALTER TABLE "public"."bookings" ENABLE ROW LEVEL SECURITY;
+
+-- Allow reading to everyone
+CREATE POLICY "Enable read access for all users" ON "public"."bookings"
+AS PERMISSIVE FOR SELECT
+TO public
+USING (true);
+
+-- Allow inserts to authorised users
+CREATE POLICY "Enable insert for authenticated users only" ON "public"."bookings"
+AS PERMISSIVE FOR INSERT
+TO authenticated
+WITH CHECK (true);
+
+-- Allow updates only to user's own bookings
+CREATE POLICY "Enable update only to user's own bookings" ON "public"."bookings"
+AS PERMISSIVE FOR UPDATE
+TO public
+USING (auth.uid() = user_id)
+WITH CHECK (auth.uid() = user_id);
+
+-- Allow deletes only to user's own bookings
+CREATE POLICY "Enable delete to user's own bookings" ON "public"."bookings"
+AS PERMISSIVE FOR DELETE
+TO public
+USING (auth.uid() = user_id);
+```
+
+### Slots
+
+```sql
+-- Enable Row Level Security
+ALTER TABLE "public"."slots" ENABLE ROW LEVEL SECURITY;
+
+-- Allow reading to everyone
+CREATE POLICY "Enable read access for all users" ON "public"."slots"
+AS PERMISSIVE FOR SELECT
+TO public
+USING (true);
+
+-- Allow inserts for workshops owned by the authorised user
+CREATE POLICY "Enable insert for authenticated users only" ON "public"."slots"
+AS PERMISSIVE FOR INSERT
+TO authenticated
+WITH CHECK (is_user_workshop(workshop_id, auth.uid()));
+
+-- Allow updates for workshops owned by the authorised user
+CREATE POLICY "Enable update only to user's own bookings" ON "public"."slots"
+AS PERMISSIVE FOR UPDATE
+TO authenticated
+WITH CHECK (is_user_workshop(workshop_id, auth.uid()));
+
+-- Allow deletes for workshops owned by the authorised user
+CREATE POLICY "Enable delete to user's own bookings" ON "public"."slots"
+AS PERMISSIVE FOR DELETE
+TO authenticated
+USING (is_user_workshop(workshop_id, auth.uid()));
+```
+
 ## Postgres Remote Procedure Calls
 
 Since supabase doesn't support transactions we have to make use of postgres functions to encapsulate transactional logic.
@@ -208,4 +303,29 @@ $$
   where user_id = id;
 $$
 language sql volatile;
+```
+
+### Check whether user owns workshop
+
+The `is_user_workshop` function will check whether the the workshop with the id of `p_workshop_id` is owned by `p_user_id`
+
+```sql
+create or replace function is_user_workshop(p_workshop_id int8, p_user_id uuid) returns boolean as $$
+  declare
+    workshop workshops;
+  begin
+    -- Get the workshop in question
+    select * into workshop from workshops where id = p_workshop_id;
+    -- If this workshop doesn't exist then fail
+    if workshop.id is NULL then
+      return false;
+    end if;
+    -- If this workshop belongs to user p_user_id then return true otherwise false
+    if workshop.user_id = p_user_id then
+      return true;
+    else
+      return false;
+    end if;
+  end;
+$$ language plpgsql;
 ```
