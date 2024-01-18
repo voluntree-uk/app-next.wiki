@@ -198,6 +198,27 @@ create or replace function is_user_workshop(p_workshop_id int8, p_user_id uuid) 
   end;
 $$ language plpgsql;
 ```
+### Check whether user has profile
+
+The `has_user_profile` function will check whether the the user with the id of `p_user_id` has a profile.
+
+```sql
+create or replace function has_user_profile(p_user_id uuid) returns boolean as $$
+  declare
+    profile profiles;
+  begin
+    -- Get the profile in question
+    select * into profile from profiles where user_id = p_user_id;
+    -- If this profile doesn't exist then fail
+    if profile.user_id is NULL then
+      return false;
+    else
+      return true;
+    end if;
+  end;
+$$ language plpgsql;
+```
+
 
 ## Row Level Security
 
