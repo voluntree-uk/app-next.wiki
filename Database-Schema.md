@@ -16,6 +16,7 @@ create table profiles (
   updated_at timestamp default now(),
   name character,
   surname character,
+  email text not null,
   dob date default now(),
   user_id uuid default uuid_generate_v4() primary key,
   hosted_workshops integer
