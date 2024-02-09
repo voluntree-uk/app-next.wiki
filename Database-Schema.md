@@ -4,7 +4,7 @@ At the moment we are using an sql database to store the data. Namely the impleme
 
 Currently we have four tables as seen in the entity relationship diagram below:
 
-![Supbase Schema](https://user-images.githubusercontent.com/16266257/193409742-69c5799f-bc55-4678-b610-e6d065b972a4.png)
+![Supbase Schema](https://github.com/voluntree-uk/app-next/assets/16266257/9f358d69-0edd-4fae-80b8-089318c7b18a)
 
 And here are the table definitions:
 
@@ -16,10 +16,13 @@ create table profiles (
   updated_at timestamp default now(),
   name character,
   surname character,
-  email text not null,
   dob date default now(),
   user_id uuid default uuid_generate_v4() primary key,
-  hosted_workshops integer
+  hosted_workshops integer,
+  email text not null,
+  plenties_awarded numeric not null,
+  rating numeric not null,
+  reviews_received bigint not null
 );
 
 create table workshops (
@@ -44,7 +47,8 @@ create table slots (
   start_time time,
   end_time time,
   capacity numeric,
-  at_capacity boolean not null
+  at_capacity boolean not null,
+  event_bridge_rule text not null
 );
 
 create table bookings (
@@ -52,7 +56,9 @@ create table bookings (
   created_at timestamp default now(),
   workshop_id bigint references workshops (id),
   slot_id bigint references slots (id),
-  user_id uuid references profiles (user_id)
+  user_id uuid references profiles (user_id),
+  review_rating smallint,
+  review_comment text
 );
 ```
 
