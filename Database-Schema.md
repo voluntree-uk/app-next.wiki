@@ -314,13 +314,14 @@ TO authenticated
 WITH CHECK (is_user_workshop(workshop_id, auth.uid()));
 
 -- Allow updates for workshops owned by the authorised user
-CREATE POLICY "Enable update only to user's own bookings" ON "public"."slots"
+CREATE POLICY "Enable update only to user's own slots" ON "public"."slots"
 AS PERMISSIVE FOR UPDATE
 TO authenticated
+USING (is_user_workshop(workshop_id, auth.uid()))
 WITH CHECK (is_user_workshop(workshop_id, auth.uid()));
 
 -- Allow deletes for workshops owned by the authorised user
-CREATE POLICY "Enable delete to user's own bookings" ON "public"."slots"
+CREATE POLICY "Enable delete to user's own slots" ON "public"."slots"
 AS PERMISSIVE FOR DELETE
 TO authenticated
 USING (is_user_workshop(workshop_id, auth.uid()));
