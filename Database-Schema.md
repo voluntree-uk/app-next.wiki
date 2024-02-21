@@ -20,7 +20,7 @@ create table profiles (
   user_id uuid default uuid_generate_v4() primary key,
   hosted_workshops integer,
   email text not null,
-  plenties_awarded numeric not null,
+  award_points numeric not null,
   rating numeric not null,
   reviews_received bigint not null
 );
@@ -36,7 +36,8 @@ create table workshops (
   postcode text,
   virtual boolean,
   user_id uuid references profiles (user_id),
-  city text
+  city text,
+  meeting_link text
 );
 
 create table slots (
@@ -47,8 +48,7 @@ create table slots (
   start_time time,
   end_time time,
   capacity numeric,
-  at_capacity boolean not null,
-  post_process_id text not null
+  at_capacity boolean not null
 );
 
 create table bookings (
