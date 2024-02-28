@@ -151,6 +151,50 @@ create or replace function cancel_booking(p_booking_id int8) returns boolean as 
 $$ language plpgsql;
 ```
 
+### Update User Rating
+
+The `update_user_rating` function updates the user rating based on the review submitted in the booking with the provided booking id. It will fail if the host profile cannot be identified or if the booking in question doesn't have a review attached to it.
+
+```sql
+create or replace function update_user_rating (p_booking_id integer) returns boolean as $$
+  declare
+    d_booking_review numeric;
+    d_user_id uuid;
+    d_user_rating numeric;
+    d_user_reviews_received bigint;
+    d_new_user_rating numeric;
+    d_new_user_reviews_received bigint;
+  begin
+    -- Get the data
+    select bookings.review_rating, profiles.user_id, profiles.rating, profiles.reviews_received 
+    into   d_booking_review,       d_user_id,        d_user_rating,   d_user_reviews_received 
+    from bookings 
+      inner join slots ON bookings.slot_id = slots.id 
+      inner join workshops ON slots.workshop_id = workshops.id 
+      inner join profiles ON workshops.user_id = profiles.user_id 
+    where bookings.id = p_booking_id;
+    
+    -- If this user doesn't exist then fail
+    if d_user_id is NULL then
+      raise exception 'host for this booking not found';
+      return false;
+    end if;
+
+    -- If the booking isn't reviewed fail otherwise compute new rating
+    if d_booking_review is NULL then
+      raise exception 'review for this booking not found';
+      return false;
+    else
+      d_new_user_reviews_received := d_user_reviews_received + 1;
+      d_new_user_rating := (d_user_rating * d_user_reviews_received + d_booking_review) / d_new_user_reviews_received;
+      update profiles set rating = d_new_user_rating, reviews_received = d_new_user_reviews_received where user_id = d_user_id;
+      return true;
+    end if;
+
+  end;
+$$ language plpgsql;
+```
+
 ### Increment Hosted Workshops Counter
 
 The `increment_hosted_workshops` function will increment the `hosted_workshops` value for the profile with the given uuid.
