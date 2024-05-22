@@ -279,29 +279,29 @@ Supabase uses a notion of row level security policies to restric access to each 
 
 ```sql
 -- Enable Row Level Security
-ALTER TABLE "public"."profiles" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "public"."profile" ENABLE ROW LEVEL SECURITY;
 
 -- Allow reading to everyone
-CREATE POLICY "Enable read access for all users" ON "public"."profiles"
+CREATE POLICY "Enable read access for all users" ON "public"."profile"
 AS PERMISSIVE FOR SELECT
 TO public
 USING (true);
 
 -- Allow inserts to authorised users
-CREATE POLICY "Enable insert for authenticated users only" ON "public"."profiles"
+CREATE POLICY "Enable insert for authenticated users only" ON "public"."profile"
 AS PERMISSIVE FOR INSERT
 TO authenticated
 WITH CHECK (true);
 
 -- Allow updates only to user's own profile
-CREATE POLICY "Enable update only to user's own profile" ON "public"."profiles"
+CREATE POLICY "Enable update only to user's own profile" ON "public"."profile"
 AS PERMISSIVE FOR UPDATE
 TO public
 USING (auth.uid() = user_id)
 WITH CHECK (auth.uid() = user_id);
 
 -- Allow deletes only to user's own profile
-CREATE POLICY "Enable delete to user's own profile" ON "public"."profiles"
+CREATE POLICY "Enable delete to user's own profile" ON "public"."profile"
 AS PERMISSIVE FOR DELETE
 TO public
 USING (auth.uid() = user_id);
@@ -311,29 +311,29 @@ USING (auth.uid() = user_id);
 
 ```sql
 -- Enable Row Level Security
-ALTER TABLE "public"."workshops" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "public"."workshop" ENABLE ROW LEVEL SECURITY;
 
 -- Allow reading to everyone
-CREATE POLICY "Enable read access for all users" ON "public"."workshops"
+CREATE POLICY "Enable read access for all users" ON "public"."workshop"
 AS PERMISSIVE FOR SELECT
 TO public
 USING (true);
 
 -- Allow inserts to authorised users
-CREATE POLICY "Enable insert for authenticated users only" ON "public"."workshops"
+CREATE POLICY "Enable insert for authenticated users only" ON "public"."workshop"
 AS PERMISSIVE FOR INSERT
 TO authenticated
 WITH CHECK (true);
 
 -- Allow updates only to user owned workshops
-CREATE POLICY "Enable update only to user owned workshops" ON "public"."workshops"
+CREATE POLICY "Enable update only to user owned workshops" ON "public"."workshop"
 AS PERMISSIVE FOR UPDATE
 TO public
 USING (auth.uid() = user_id)
 WITH CHECK (auth.uid() = user_id);
 
 -- Allow deletes only to user owned workshops
-CREATE POLICY "Enable delete for users on their workshops" ON "public"."workshops"
+CREATE POLICY "Enable delete for users on their workshops" ON "public"."workshop"
 AS PERMISSIVE FOR DELETE
 TO public
 USING (auth.uid() = user_id);
@@ -343,29 +343,29 @@ USING (auth.uid() = user_id);
 
 ```sql
 -- Enable Row Level Security
-ALTER TABLE "public"."slots" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "public"."slot" ENABLE ROW LEVEL SECURITY;
 
 -- Allow reading to everyone
-CREATE POLICY "Enable read access for all users" ON "public"."slots"
+CREATE POLICY "Enable read access for all users" ON "public"."slot"
 AS PERMISSIVE FOR SELECT
 TO public
 USING (true);
 
 -- Allow inserts for workshops owned by the authorised user
-CREATE POLICY "Enable insert for authenticated users only" ON "public"."slots"
+CREATE POLICY "Enable insert for authenticated users only" ON "public"."slot"
 AS PERMISSIVE FOR INSERT
 TO authenticated
 WITH CHECK (is_user_workshop(workshop_id, auth.uid()));
 
 -- Allow updates for workshops owned by the authorised user
-CREATE POLICY "Enable update only to user's own slots" ON "public"."slots"
+CREATE POLICY "Enable update only to user's own slots" ON "public"."slot"
 AS PERMISSIVE FOR UPDATE
 TO authenticated
 USING (is_user_workshop(workshop_id, auth.uid()))
 WITH CHECK (is_user_workshop(workshop_id, auth.uid()));
 
 -- Allow deletes for workshops owned by the authorised user
-CREATE POLICY "Enable delete to user's own slots" ON "public"."slots"
+CREATE POLICY "Enable delete to user's own slots" ON "public"."slot"
 AS PERMISSIVE FOR DELETE
 TO authenticated
 USING (is_user_workshop(workshop_id, auth.uid()));
@@ -375,29 +375,29 @@ USING (is_user_workshop(workshop_id, auth.uid()));
 
 ```sql
 -- Enable Row Level Security
-ALTER TABLE "public"."bookings" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "public"."booking" ENABLE ROW LEVEL SECURITY;
 
 -- Allow reading to everyone
-CREATE POLICY "Enable read access for all users" ON "public"."bookings"
+CREATE POLICY "Enable read access for all users" ON "public"."booking"
 AS PERMISSIVE FOR SELECT
 TO public
 USING (true);
 
 -- Allow inserts to authorised users
-CREATE POLICY "Enable insert for authenticated users only" ON "public"."bookings"
+CREATE POLICY "Enable insert for authenticated users only" ON "public"."booking"
 AS PERMISSIVE FOR INSERT
 TO authenticated
 WITH CHECK (true);
 
 -- Allow updates only to user's own bookings
-CREATE POLICY "Enable update only to user's own bookings" ON "public"."bookings"
+CREATE POLICY "Enable update only to user's own bookings" ON "public"."booking"
 AS PERMISSIVE FOR UPDATE
 TO public
 USING (auth.uid() = user_id)
 WITH CHECK (auth.uid() = user_id);
 
 -- Allow deletes only to user's own bookings
-CREATE POLICY "Enable delete to user's own bookings" ON "public"."bookings"
+CREATE POLICY "Enable delete to user's own bookings" ON "public"."booking"
 AS PERMISSIVE FOR DELETE
 TO public
 USING (auth.uid() = user_id);
