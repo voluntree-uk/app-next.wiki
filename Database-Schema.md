@@ -130,21 +130,21 @@ It returns a boolean marking the success of the method.
 ```sql
 create or replace function cancel_booking(p_booking_id int8) returns boolean as $$
   declare
-    booking booking;
-    slot slot;
+    d_booking booking;
+    d_slot slot;
   begin
     -- Get the booking in question
-    select * into booking from booking where id = p_booking_id;
+    select * into d_booking from booking where id = p_booking_id;
     -- If this booking doesn't exist then fail
-    if booking.id is NULL then
+    if d_booking.id is NULL then
       return false;
     end if;
     -- Get the slot of this booking
-    select * into slot from slot where id = booking.slot_id;
+    select * into d_slot from slot where id = d_booking.slot_id;
     -- Remove the booking
-    delete from booking where id = booking.id;
+    delete from booking where id = d_booking.id;
     -- Mark the slot as NOT at capacity
-    update slots set at_capacity = false where id = slot.id;
+    update slot set at_capacity = false where id = d_slot.id;
     -- Return success
     return true;
   end;
@@ -232,16 +232,16 @@ The `is_user_workshop` function will check whether the the workshop with the id 
 ```sql
 create or replace function is_user_workshop(p_workshop_id int8, p_user_id uuid) returns boolean as $$
   declare
-    workshop workshop;
+    d_workshop workshop;
   begin
     -- Get the workshop in question
-    select * into workshop from workshop where id = p_workshop_id;
+    select * into d_workshop from workshop where id = p_workshop_id;
     -- If this workshop doesn't exist then fail
-    if workshop.id is NULL then
+    if d_workshop.id is NULL then
       return false;
     end if;
     -- If this workshop belongs to user p_user_id then return true otherwise false
-    if workshop.user_id = p_user_id then
+    if d_workshop.user_id = p_user_id then
       return true;
     else
       return false;
@@ -256,12 +256,12 @@ The `has_user_profile` function will check whether the the user with the id of `
 ```sql
 create or replace function has_user_profile(p_user_id uuid) returns boolean as $$
   declare
-    profile profile;
+    d_profile profile;
   begin
     -- Get the profile in question
-    select * into profile from profile where user_id = p_user_id;
+    select * into d_profile from profile where user_id = p_user_id;
     -- If this profile doesn't exist then fail
-    if profile.user_id is NULL then
+    if d_profile.user_id is NULL then
       return false;
     else
       return true;
