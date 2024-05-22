@@ -275,7 +275,7 @@ $$ language plpgsql;
 
 Supabase uses a notion of row level security policies to restric access to each table's operations. Below are policies applied to each table.
 
-### Profiles
+### Profile
 
 ```sql
 -- Enable Row Level Security
@@ -307,7 +307,7 @@ TO public
 USING (auth.uid() = user_id);
 ```
 
-### Workshops
+### Workshop
 
 ```sql
 -- Enable Row Level Security
@@ -339,7 +339,7 @@ TO public
 USING (auth.uid() = user_id);
 ```
 
-### Slots
+### Slot
 
 ```sql
 -- Enable Row Level Security
@@ -371,7 +371,7 @@ TO authenticated
 USING (is_user_workshop(workshop_id, auth.uid()));
 ```
 
-### Bookings
+### Booking
 
 ```sql
 -- Enable Row Level Security
