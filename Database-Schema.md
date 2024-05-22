@@ -4,12 +4,12 @@ At the moment we are using an sql database to store the data. Namely the impleme
 
 Currently we have four tables as seen in the entity relationship diagram below:
 
-![Supbase Schema](https://github.com/voluntree-uk/app-next/assets/16266257/a612edf1-027c-4023-b15f-06d1b3960bef)
+![Supbase Schema](https://github.com/voluntree-uk/app-next/assets/16266257/4cdbb1eb-434c-4cdb-9d3d-13f8e35a6888)
 
 And here are the table definitions:
 
 ```sql
-create table profiles (
+create table profile (
   created_at timestamp default now(),
   username character,
   avatar_url character,
@@ -25,7 +25,7 @@ create table profiles (
   reviews_received bigint not null
 );
 
-create table workshops (
+create table workshop (
   id bigint not null primary key,
   created_at timestamp default now(),
   name text,
@@ -35,15 +35,15 @@ create table workshops (
   street text,
   postcode text,
   virtual boolean,
-  user_id uuid references profiles (user_id),
+  user_id uuid references profile (user_id),
   city text,
   meeting_link text
 );
 
-create table slots (
+create table slot (
   id bigint not null primary key,
   created_at timestamp default now(),
-  workshop_id bigint references workshops (id),
+  workshop_id bigint references workshop (id),
   date date default now(),
   start_time time,
   end_time time,
@@ -51,14 +51,14 @@ create table slots (
   at_capacity boolean not null
 );
 
-create table bookings (
+create table booking (
   id bigint not null primary key,
   created_at timestamp default now(),
-  slot_id bigint references slots (id),
-  user_id uuid references profiles (user_id),
+  slot_id bigint references slot (id),
+  user_id uuid references profile (user_id),
   review_rating smallint,
   review_comment text,
-  workshop_id bigint references workshops (id)
+  workshop_id bigint references workshop (id)
 );
 ```
 
