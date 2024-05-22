@@ -81,37 +81,37 @@ The function will fail when:
 ```sql
 create or replace function book_slot(p_workshop_id int8, p_slot_id int8, p_user_id uuid) returns json as $$
   declare
-    slot slot;
-    slot_bookings int;
-    existing_booking_id int8;
-    spots_left int;
+    d_slot slot;
+    d_slot_bookings int;
+    d_existing_booking_id int8;
+    d_spots_left int;
   begin
     -- Get the slot in question
-    select * into slot from slot where id = p_slot_id and workshop_id = p_workshop_id;
+    select * into d_slot from slot where id = p_slot_id and workshop_id = p_workshop_id;
     -- If this slot doesn't exist then fail
-    if slot.id is NULL then
+    if d_slot.id is NULL then
       return '[{"success": false,"message":"This slot doesnt exist"}]'::json;
     end if;
     -- if this slot is at capacity then fail
-    if slot.at_capacity is true then
+    if d_slot.at_capacity is true then
       return '[{"success": false,"message":"This slot is fully booked already"}]'::json;
     end if;
     -- Get the number of bookings for this slot
-    select count(*) into slot_bookings from booking where slot_id = p_slot_id and workshop_id = p_workshop_id;
+    select count(*) into d_slot_bookings from booking where slot_id = p_slot_id and workshop_id = p_workshop_id;
     -- Check whether the user already has this workshop booked
-    select id into existing_booking_id from booking where workshop_id = p_workshop_id and user_id = p_user_id;
+    select id into d_existing_booking_id from booking where workshop_id = p_workshop_id and user_id = p_user_id;
     -- If user has this workshop booked then fail
-    if existing_booking_id > 0 then
+    if d_existing_booking_id > 0 then
       return '[{"success": false,"message":"This user has already booked this workshop"}]'::json;
     end if;
     -- Find out how many spots are left in this slot
-    spots_left := slot.capacity - slot_bookings;
+    d_spots_left := d_slot.capacity - d_slot_bookings;
     -- If there are available slots then proceed
-    if spots_left > 0 then
+    if d_spots_left > 0 then
       -- Create a slot booking for this user
       insert into booking (workshop_id, slot_id, user_id) values (p_workshop_id, p_slot_id, p_user_id);
       -- Check whether this was the last slot and if so mark the slot as at capacity
-      if spots_left = 1 then
+      if d_spots_left = 1 then
         update slot set at_capacity = true where id = p_slot_id;
       end if;
       return '[{"success": true,"message":"Successfully booked the slot for the user"}]'::json;
