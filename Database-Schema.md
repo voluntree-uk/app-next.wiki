@@ -81,13 +81,13 @@ The function will fail when:
 ```sql
 create or replace function book_slot(p_workshop_id int8, p_slot_id int8, p_user_id uuid) returns json as $$
   declare
-    slot slots;
+    slot slot;
     slot_bookings int;
     existing_booking_id int8;
     spots_left int;
   begin
     -- Get the slot in question
-    select * into slot from slots where id = p_slot_id and workshop_id = p_workshop_id;
+    select * into slot from slot where id = p_slot_id and workshop_id = p_workshop_id;
     -- If this slot doesn't exist then fail
     if slot.id is NULL then
       return '[{"success": false,"message":"This slot doesnt exist"}]'::json;
@@ -97,9 +97,9 @@ create or replace function book_slot(p_workshop_id int8, p_slot_id int8, p_user_
       return '[{"success": false,"message":"This slot is fully booked already"}]'::json;
     end if;
     -- Get the number of bookings for this slot
-    select count(*) into slot_bookings from bookings where slot_id = p_slot_id and workshop_id = p_workshop_id;
+    select count(*) into slot_bookings from booking where slot_id = p_slot_id and workshop_id = p_workshop_id;
     -- Check whether the user already has this workshop booked
-    select id into existing_booking_id from bookings where workshop_id = p_workshop_id and user_id = p_user_id;
+    select id into existing_booking_id from booking where workshop_id = p_workshop_id and user_id = p_user_id;
     -- If user has this workshop booked then fail
     if existing_booking_id > 0 then
       return '[{"success": false,"message":"This user has already booked this workshop"}]'::json;
@@ -109,10 +109,10 @@ create or replace function book_slot(p_workshop_id int8, p_slot_id int8, p_user_
     -- If there are available slots then proceed
     if spots_left > 0 then
       -- Create a slot booking for this user
-      insert into bookings (workshop_id, slot_id, user_id) values (p_workshop_id, p_slot_id, p_user_id);
+      insert into booking (workshop_id, slot_id, user_id) values (p_workshop_id, p_slot_id, p_user_id);
       -- Check whether this was the last slot and if so mark the slot as at capacity
       if spots_left = 1 then
-        update slots set at_capacity = true where id = p_slot_id;
+        update slot set at_capacity = true where id = p_slot_id;
       end if;
       return '[{"success": true,"message":"Successfully booked the slot for the user"}]'::json;
     end if;
@@ -130,19 +130,19 @@ It returns a boolean marking the success of the method.
 ```sql
 create or replace function cancel_booking(p_booking_id int8) returns boolean as $$
   declare
-    booking bookings;
-    slot slots;
+    booking booking;
+    slot slot;
   begin
     -- Get the booking in question
-    select * into booking from bookings where id = p_booking_id;
+    select * into booking from booking where id = p_booking_id;
     -- If this booking doesn't exist then fail
     if booking.id is NULL then
       return false;
     end if;
     -- Get the slot of this booking
-    select * into slot from slots where id = booking.slot_id;
+    select * into slot from slot where id = booking.slot_id;
     -- Remove the booking
-    delete from bookings where id = booking.id;
+    delete from booking where id = booking.id;
     -- Mark the slot as NOT at capacity
     update slots set at_capacity = false where id = slot.id;
     -- Return success
@@ -166,13 +166,13 @@ create or replace function update_user_rating (p_booking_id integer) returns boo
     d_new_user_reviews_received bigint;
   begin
     -- Get the data
-    select bookings.review_rating, profiles.user_id, profiles.rating, profiles.reviews_received 
+    select booking.review_rating, profile.user_id, profile.rating, profile.reviews_received 
     into   d_booking_review,       d_user_id,        d_user_rating,   d_user_reviews_received 
-    from bookings 
-      inner join slots ON bookings.slot_id = slots.id 
-      inner join workshops ON slots.workshop_id = workshops.id 
-      inner join profiles ON workshops.user_id = profiles.user_id 
-    where bookings.id = p_booking_id;
+    from booking 
+      inner join slot ON booking.slot_id = slot.id 
+      inner join workshop ON slot.workshop_id = workshop.id 
+      inner join profile ON workshop.user_id = profile.user_id 
+    where booking.id = p_booking_id;
     
     -- If this user doesn't exist then fail
     if d_user_id is NULL then
@@ -187,7 +187,7 @@ create or replace function update_user_rating (p_booking_id integer) returns boo
     else
       d_new_user_reviews_received := d_user_reviews_received + 1;
       d_new_user_rating := (d_user_rating * d_user_reviews_received + d_booking_review) / d_new_user_reviews_received;
-      update profiles set rating = d_new_user_rating, reviews_received = d_new_user_reviews_received where user_id = d_user_id;
+      update profile set rating = d_new_user_rating, reviews_received = d_new_user_reviews_received where user_id = d_user_id;
       return true;
     end if;
 
@@ -200,10 +200,10 @@ $$ language plpgsql;
 The `increment_hosted_workshops` function will increment the `hosted_workshops` value for the profile with the given uuid.
 
 ```sql
-create function increment_hosted_workshops (id uuid)
+create or replace function increment_hosted_workshops (id uuid)
 returns void as
 $$
-  update profiles
+  update profile
   set hosted_workshops = hosted_workshops + 1
   where user_id = id;
 $$
@@ -215,10 +215,10 @@ language sql volatile;
 The `decrement_hosted_workshops` function will decrement the `hosted_workshops` value for the profile with the given uuid.
 
 ```sql
-create function decrement_hosted_workshops (id uuid)
+create or replace function decrement_hosted_workshops (id uuid)
 returns void as
 $$
-  update profiles
+  update profile
   set hosted_workshops = hosted_workshops - 1
   where user_id = id;
 $$
@@ -232,10 +232,10 @@ The `is_user_workshop` function will check whether the the workshop with the id 
 ```sql
 create or replace function is_user_workshop(p_workshop_id int8, p_user_id uuid) returns boolean as $$
   declare
-    workshop workshops;
+    workshop workshop;
   begin
     -- Get the workshop in question
-    select * into workshop from workshops where id = p_workshop_id;
+    select * into workshop from workshop where id = p_workshop_id;
     -- If this workshop doesn't exist then fail
     if workshop.id is NULL then
       return false;
@@ -256,10 +256,10 @@ The `has_user_profile` function will check whether the the user with the id of `
 ```sql
 create or replace function has_user_profile(p_user_id uuid) returns boolean as $$
   declare
-    profile profiles;
+    profile profile;
   begin
     -- Get the profile in question
-    select * into profile from profiles where user_id = p_user_id;
+    select * into profile from profile where user_id = p_user_id;
     -- If this profile doesn't exist then fail
     if profile.user_id is NULL then
       return false;
