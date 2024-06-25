@@ -75,7 +75,6 @@ It returns a tuple `(success: boolean, message: text)`.
 The function will fail when:
 * The slot in question doesn't exist
 * The slot in question is fully booked
-* The user in question already has a booking for the given workshop
 
 
 ```sql
@@ -98,12 +97,6 @@ create or replace function book_slot(p_workshop_id int8, p_slot_id int8, p_user_
     end if;
     -- Get the number of bookings for this slot
     select count(*) into d_slot_bookings from booking where slot_id = p_slot_id and workshop_id = p_workshop_id;
-    -- Check whether the user already has this workshop booked
-    select id into d_existing_booking_id from booking where workshop_id = p_workshop_id and user_id = p_user_id;
-    -- If user has this workshop booked then fail
-    if d_existing_booking_id > 0 then
-      return '[{"success": false,"message":"This user has already booked this workshop"}]'::json;
-    end if;
     -- Find out how many spots are left in this slot
     d_spots_left := d_slot.capacity - d_slot_bookings;
     -- If there are available slots then proceed
