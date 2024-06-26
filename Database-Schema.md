@@ -80,7 +80,7 @@ The function will fail when:
 
 
 ```sql
-create or replace function book_slot(p_workshop_id int8, p_slot_id int8, p_user_id uuid) returns json as $$
+create or replace function book_slot(p_workshop_id uuid, p_slot_id int8, p_user_id uuid) returns json as $$
   declare
     d_slot slot;
     d_slot_bookings int;
