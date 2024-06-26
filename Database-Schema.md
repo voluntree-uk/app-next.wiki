@@ -11,11 +11,11 @@ And here are the table definitions:
 ```sql
 create table profile (
   created_at timestamp default now(),
-  username character,
-  avatar_url character,
+  username text,
+  avatar_url text,
   updated_at timestamp default now(),
-  name character,
-  surname character,
+  name text,
+  surname text,
   dob date default now(),
   user_id uuid default uuid_generate_v4() primary key,
   hosted_workshops integer,
