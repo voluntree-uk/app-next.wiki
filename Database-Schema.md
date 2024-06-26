@@ -225,7 +225,7 @@ language sql volatile;
 The `is_user_workshop` function will check whether the the workshop with the id of `p_workshop_id` is owned by `p_user_id`
 
 ```sql
-create or replace function is_user_workshop(p_workshop_id int8, p_user_id uuid) returns boolean as $$
+create or replace function is_user_workshop(p_workshop_id uuid, p_user_id uuid) returns boolean as $$
   declare
     d_workshop workshop;
   begin
