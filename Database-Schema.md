@@ -22,11 +22,13 @@ create table profile (
   email text not null,
   award_points numeric not null,
   rating numeric not null,
-  reviews_received bigint not null
+  reviews_received bigint not null,
+  share_full_name_consent boolean not null,
+  share_email_consent boolean not null
 );
 
 create table workshop (
-  id bigint not null primary key,
+  id uuid default uuid_generate_v4() primary key,
   created_at timestamp default now(),
   name text,
   description text,
@@ -43,7 +45,7 @@ create table workshop (
 create table slot (
   id bigint not null primary key,
   created_at timestamp default now(),
-  workshop_id bigint references workshop (id),
+  workshop_id uuid references workshop (id),
   date date default now(),
   start_time time,
   end_time time,
@@ -58,7 +60,7 @@ create table booking (
   user_id uuid references profile (user_id),
   review_rating smallint,
   review_comment text,
-  workshop_id bigint references workshop (id)
+  workshop_id uuid references workshop (id)
 );
 ```
 
