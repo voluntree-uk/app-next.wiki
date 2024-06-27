@@ -291,14 +291,14 @@ WITH CHECK (true);
 -- Allow updates only to user's own profile
 CREATE POLICY "Enable update only to user's own profile" ON "public"."profile"
 AS PERMISSIVE FOR UPDATE
-TO public
+TO authenticated
 USING (auth.uid() = user_id)
 WITH CHECK (auth.uid() = user_id);
 
 -- Allow deletes only to user's own profile
 CREATE POLICY "Enable delete to user's own profile" ON "public"."profile"
 AS PERMISSIVE FOR DELETE
-TO public
+TO authenticated
 USING (auth.uid() = user_id);
 ```
 
