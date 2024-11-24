@@ -12,19 +12,19 @@ And here are the table definitions:
 create table profile (
   created_at timestamp default now(),
   username text,
-  avatar_url text,
+  avatar_url text default 'default_avatar.png',
   updated_at timestamp default now(),
   name text,
   surname text,
-  dob date default now(),
+  dob date,
   user_id uuid default uuid_generate_v4() primary key,
-  hosted_workshops integer,
+  hosted_workshops integer default 0,
   email text not null,
-  award_points numeric not null,
-  rating numeric not null,
-  reviews_received bigint not null,
-  share_full_name_consent boolean not null,
-  share_email_consent boolean not null
+  award_points numeric not null default 0,
+  rating numeric not null default 0,
+  reviews_received bigint not null default 0,
+  share_full_name_consent boolean not null default false,
+  share_email_consent boolean not null default false
 );
 
 create table workshop (
@@ -50,7 +50,7 @@ create table slot (
   start_time time,
   end_time time,
   capacity numeric,
-  at_capacity boolean not null
+  at_capacity boolean not null default false
 );
 
 create table booking (
