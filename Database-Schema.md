@@ -151,7 +151,8 @@ $$ language plpgsql;
 The `update_user_rating` function updates the user rating based on the review submitted in the booking with the provided booking id. It will fail if the host profile cannot be identified or if the booking in question doesn't have a review attached to it.
 
 ```sql
-declare
+create or replace function update_user_rating (p_booking_id bigint) returns boolean as $$
+  declare
     d_booking_review numeric;
     d_user_id uuid;
     d_user_rating numeric;
@@ -186,6 +187,7 @@ declare
     end if;
 
   end;
+$$ language plpgsql;
 ```
 
 ### Increment Hosted Workshops Counter
