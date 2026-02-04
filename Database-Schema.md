@@ -35,6 +35,7 @@ create table workshop (
   category text,
   house text,
   street text,
+  meeting_place text,
   postcode text,
   virtual boolean,
   user_id uuid references profile (user_id),
